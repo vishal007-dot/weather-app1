@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .weather-box {
+      background: rgba(255, 255, 255, 0.3);
+      padding: 30px;
+      border-radius: 15px;
+      width: 350px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      box-shadow: 0px 0px 15px rgba(0,0,0,0.2);
+    }
+
+    input {
+      width: 80%;
+      padding: 12px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+
+    button {
+      padding: 12px 20px;
+      border: none;
+      background: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #f1f1f1;
+    }
+
+    #result {
+      margin-top: 20px;
+      font-size: 18px;
+      color: #fff;
+    }
+
+    #result img {
+      width: 70px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="weather-box">
+    <h2>Weather App</h2>
+
+    <input type="text" id="cityInput" placeholder="Enter city name...">
+    <button onclick="getWeather()">Check Weather</button>
+
+    <div id="result"></div>
+  </div>
+
+
+  <script>
+    async function getWeather() {
+      const city = document.getElementById("cityInput").value;
+      const result = document.getElementById("result");
+
+      if (city.trim() === "") {
+        result.innerHTML = "Please enter a city name.";
+        return;
+      }
+
+      const apiKey = "ed5a56dbaec14b3f8ae103714251511";
+      const url = `http://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${city}&aqi=yes`;
+
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.error) {
+          result.innerHTML = "City not found.";
+          return;
+        }
+
+        result.innerHTML = `
+          <h3>${data.location.name}, ${data.location.country}</h3>
+          <img src="https:${data.current.condition.icon}" />
+          <p><strong>Temperature: ${data.current.temp_c}°C</strong></p>
+          <p>${data.current.condition.text}</p>
+        `;
+      } catch (error) {
+        result.innerHTML = "Error fetching weather.";
+      }
+    }
+  </script>
+
+</body>
+</html>
